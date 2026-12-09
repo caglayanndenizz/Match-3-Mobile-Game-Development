@@ -318,6 +318,10 @@ public class Board : MonoBehaviour
         horizontalRocketPositions = new List<Vector2Int>();
         verticalRocketPositions = new List<Vector2Int>();
         bombPositions = new List<Vector2Int>();
+        List<Vector2Int> horizontalCells = new List<Vector2Int>();
+        List<Vector2Int> verticalCells = new List<Vector2Int>();
+
+
 
         for (int x = 0; x < width; x++)
         {
@@ -360,6 +364,10 @@ public class Board : MonoBehaviour
                     matchedTiles.Add(tiles[x + 1, y]);
                     matchedTiles.Add(tiles[x + 2, y]);
                     //1x3 horizontal match
+
+                    horizontalCells.Add(new Vector2Int(x,y));
+                    horizontalCells.Add(new Vector2Int(x + 1,y));
+                    horizontalCells.Add(new Vector2Int(x + 2,y));
                 }
 
                 if (y + 2 < height && grid[x, y + 1] == color && grid[x, y + 2] == color)
@@ -368,6 +376,10 @@ public class Board : MonoBehaviour
                     matchedTiles.Add(tiles[x, y + 1]);
                     matchedTiles.Add(tiles[x, y + 2]);
                     //1x3 vertical match
+
+                    verticalCells.Add(new Vector2Int(x,y));
+                    verticalCells.Add(new Vector2Int(x,y + 1));
+                    verticalCells.Add(new Vector2Int(x,y + 2));
                 }
 
                 if(x + 3 < width && grid[x + 1, y] == color && grid[x + 2, y] == color && grid[x + 3 , y] == color
@@ -436,11 +448,15 @@ public class Board : MonoBehaviour
                     }
                     verticalRocketPositions.Add(spawnPosY);
                 }
-
-
-                // L , T matches will be added to the method.
-                // the overlaping tile should count one time.
                 
+            }
+        }
+
+        foreach(Vector2Int cell in horizontalCells)
+        {
+            if(verticalCells.Contains(cell))
+            {
+                bombPositions.Add(cell);
             }
         }
         
