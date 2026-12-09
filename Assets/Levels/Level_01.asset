@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 003dd9011fd3b4bf1a9cc1652c3428c2, type: 3}
   m_Name: Level_01
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  type: 0
-  maxPoints: 1000
-  maxMoveCount: 0
-  timer: 0
+  maxMoveCount: 30
+  oneStarPoint: 500
+  twoStarPoint: 750
+  threeStarPoint: 1000
+  boardWidth: 6
+  boardHeight: 6

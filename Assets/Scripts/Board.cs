@@ -40,6 +40,8 @@ public class Board : MonoBehaviour
     IEnumerator Start()
     {
         isAnimating = true;
+        width = gameManager.leveldata.boardWidth;
+        height = gameManager.leveldata.boardHeight;
         CreateBoard(); // renkleri olusturuyor.
         yield return StartCoroutine(CreateTiles()); // renklere gore tas olusturuyor.
         yield return new WaitForSeconds(dropDuration);
@@ -49,7 +51,7 @@ public class Board : MonoBehaviour
     }
     void Update()
     {
-        if(gameManager.isGameOver == false && !isAnimating)
+        if(gameManager.isLevelOver == false && !isAnimating)
         {
             if (Input.GetMouseButtonDown(0))
             {
@@ -279,7 +281,7 @@ public class Board : MonoBehaviour
         
         gameManager.MakeMove();
         yield return StartCoroutine(ResolveMatches());
-        gameManager.GameOver();
+        gameManager.CheckLevelEnd();
         isAnimating = false;
     }
 
@@ -611,6 +613,8 @@ public class Board : MonoBehaviour
 
         yield return StartCoroutine(ResolveMatches());
         isAnimating = false;
+
+        gameManager.CheckLevelEnd();
 
     }
 

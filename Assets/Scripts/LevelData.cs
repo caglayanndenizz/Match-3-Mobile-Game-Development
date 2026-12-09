@@ -3,8 +3,11 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "LevelData", menuName = "Scriptable Objects/LevelData")]
 public class LevelData : ScriptableObject
 {
-    public LevelType type;
-    public int targetPoint;
     public int maxMoveCount;
-    public float timer;
+    public int oneStarPoint;
+    public int twoStarPoint;
+    public int threeStarPoint;
+    public int boardWidth = 8;
+    public int boardHeight = 8;
+
 }
