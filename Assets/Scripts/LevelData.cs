@@ -10,4 +10,19 @@ public class LevelData : ScriptableObject
     public int boardWidth = 8;
     public int boardHeight = 8;
 
+
+
+    void OnValidate()
+    {
+        if(oneStarPoint >= twoStarPoint)
+        {
+            Debug.LogWarning("One star value is bigger than two stars.");
+        }
+        if(twoStarPoint >= threeStarPoint)
+        {
+            Debug.LogWarning("Two star value is bigger than three stars.");
+        }
+        
+    }
+
 }

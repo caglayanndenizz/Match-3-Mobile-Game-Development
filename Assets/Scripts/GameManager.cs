@@ -63,6 +63,7 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log("level completed with 3 stars.");
             isLevelOver = true;
+            //3 star animation.
         }
         else if(remainingMoveCount <= 0 && currentPoint >= leveldata.twoStarPoint)
         {
