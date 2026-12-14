@@ -49,7 +49,7 @@ public class Propeller : MonoBehaviour
 
    void AddRandomColorTiles(Board board , List<Vector2Int> targets)
    {
-        TileColors color = (TileColors)Random.Range(0,5);
+        TileColors color = (TileColors)Random.Range(0, board.gameManager.levelData.colorCount);
         List<Vector2Int> candidates = new List<Vector2Int>();
 
         for(int x = 0; x < board.width; x++)

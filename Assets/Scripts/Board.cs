@@ -40,8 +40,8 @@ public class Board : MonoBehaviour
     IEnumerator Start()
     {
         isAnimating = true;
-        width = gameManager.leveldata.boardWidth;
-        height = gameManager.leveldata.boardHeight;
+        width = gameManager.levelData.boardWidth;
+        height = gameManager.levelData.boardHeight;
         CreateBoard(); // renkleri olusturuyor.
         yield return StartCoroutine(CreateTiles()); // renklere gore tas olusturuyor.
         yield return new WaitForSeconds(dropDuration);
@@ -127,7 +127,7 @@ public class Board : MonoBehaviour
                 //Eger do nun disinda tanimlanmasaydi while kosulu bunu goremeyecekti.
                 do
                 {
-                    color = (TileColors)Random.Range(0, 5);
+                    color = (TileColors)Random.Range(0, gameManager.levelData.colorCount);
                     //=> Int i enum a cevirdik type casting ile.
                     //int sayi = (int)TileColor.Green; ==> 2
                     //8x8 board da grid in belirledigimiz renk degisenlleriyle random doldurulmasi.
@@ -431,7 +431,9 @@ public class Board : MonoBehaviour
 
                 }
                 
-                if (y + 3 < height && grid[x, y + 1] == color && grid[x, y + 2] == color && grid[x, y + 3 ] == color)
+                if (y + 3 < height && grid[x, y + 1] == color && grid[x, y + 2] == color && grid[x, y + 3] == color
+                    && (y - 1 < 0 || grid[x, y - 1] != color)
+                    && (y + 4 >= height || grid[x, y + 4] != color))                
                 {
                     matchedTiles.Add(tiles[x, y]);
                     matchedTiles.Add(tiles[x, y + 1]);
@@ -450,6 +452,29 @@ public class Board : MonoBehaviour
                     }
                     verticalRocketPositions.Add(spawnPosY);
                 }
+
+                if (y + 4 < height && grid[x, y + 1] == color && grid[x, y + 2] == color && grid[x, y + 3] == color && grid[x, y + 4] == color)
+                {
+                    matchedTiles.Add(tiles[x, y]);
+                    matchedTiles.Add(tiles[x, y + 1]);
+                    matchedTiles.Add(tiles[x, y + 2]);
+                    matchedTiles.Add(tiles[x, y + 3]);
+                    matchedTiles.Add(tiles[x, y + 4]);
+                    //1x5 vertical match
+
+                    Vector2Int spawnPos = new Vector2Int(x, y);
+                    for (int i = 0; i <= 4; i++)
+                    {
+                        Vector2Int cell = new Vector2Int(x, y + i);
+                        if (cell == swapPosA || cell == swapPosB)
+                        {
+                            spawnPos = cell;
+                        }
+                    }
+
+                    bombPositions.Add(spawnPos);
+                    //vertical 1x5 match.
+                }   
                 
             }
         }
@@ -518,7 +543,7 @@ public class Board : MonoBehaviour
             {
                 if(tiles[x,y] == null)
                 {
-                    grid[x,y] = (TileColors)Random.Range(0,5);
+                    grid[x,y] = (TileColors)Random.Range(0, gameManager.levelData.colorCount);
                     SpawnTile(x,y);
                     tiles[x,y].transform.position = new Vector2(x,y + emptyCount);
                     tiles[x,y].MoveTo(new Vector2(x,y) , dropDuration , 0f);

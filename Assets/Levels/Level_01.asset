@@ -16,5 +16,6 @@ MonoBehaviour:
   oneStarPoint: 500
   twoStarPoint: 750
   threeStarPoint: 1000
-  boardWidth: 6
-  boardHeight: 6
+  boardWidth: 8
+  boardHeight: 8
+  colorCount: 5

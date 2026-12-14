@@ -9,7 +9,7 @@ public class LevelData : ScriptableObject
     public int threeStarPoint;
     public int boardWidth = 8;
     public int boardHeight = 8;
-
+    public int colorCount = 5;
 
 
     void OnValidate()

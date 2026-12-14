@@ -2,27 +2,25 @@ using UnityEngine;
 using TMPro;
 public class GameManager : MonoBehaviour
 {
-    public int maxMoveCount = 10;
     public int remainingMoveCount;
-    public int targetPoint;
     public int currentPoint;
     public bool isLevelOver = false;
     public int starsEarned = 0;
     public TextMeshProUGUI pointsText;
     
-    public LevelData leveldata;
+    public LevelData levelData;
 
 
     void Start()
     {
-        remainingMoveCount = maxMoveCount;
+        remainingMoveCount = levelData.maxMoveCount;
     }
 
 
     void AddAmount(int points)
    {
 
-        currentPoint = Mathf.Min(targetPoint , currentPoint + points);
+        currentPoint += points;       
         //UpdatePoints();
    }
 
@@ -40,15 +38,15 @@ public class GameManager : MonoBehaviour
     {
         int stars = 0;
 
-        if(currentPoint >= leveldata.oneStarPoint)
+        if(currentPoint >= levelData.oneStarPoint)
         {
             stars = 1;
         }
-        if(currentPoint >= leveldata.twoStarPoint)
+        if(currentPoint >= levelData.twoStarPoint)
         {
             stars = 2;
         }
-        if(currentPoint >= leveldata.threeStarPoint)
+        if(currentPoint >= levelData.threeStarPoint)
         {
             stars = 3;
         }
@@ -59,24 +57,24 @@ public class GameManager : MonoBehaviour
             Debug.Log(starsEarned + " star(s) achieved");
         }
         
-        if(currentPoint >= leveldata.threeStarPoint)
+        if(currentPoint >= levelData.threeStarPoint)
         {
             Debug.Log("level completed with 3 stars.");
             isLevelOver = true;
             //3 star animation.
         }
-        else if(remainingMoveCount <= 0 && currentPoint >= leveldata.twoStarPoint)
+        else if(remainingMoveCount <= 0 && currentPoint >= levelData.twoStarPoint)
         {
             Debug.Log("level completed with 2 stars.");
             isLevelOver = true;
         }
-        else if(remainingMoveCount <= 0 && currentPoint >= leveldata.oneStarPoint)
+        else if(remainingMoveCount <= 0 && currentPoint >= levelData.oneStarPoint)
         {
             Debug.Log("level completed with 1 star.");
             isLevelOver = true;
         }
         
-        else if(remainingMoveCount <= 0  && currentPoint < leveldata.oneStarPoint)
+        else if(remainingMoveCount <= 0  && currentPoint < levelData.oneStarPoint)
         {
             Debug.Log("level failed.");
             isLevelOver = true;
