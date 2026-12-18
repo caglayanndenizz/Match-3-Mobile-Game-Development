@@ -42,12 +42,46 @@ public class Board : MonoBehaviour
         isAnimating = true;
         width = gameManager.levelData.boardWidth;
         height = gameManager.levelData.boardHeight;
+
+        grid = new TileColors[width, height];
+        tiles = new Tile[width, height];
+        SpawnObstaclesFromLevelData(); // levelData'daki obstacle listesine gore gride isliyor.
+
         CreateBoard(); // renkleri olusturuyor.
         yield return StartCoroutine(CreateTiles()); // renklere gore tas olusturuyor.
         yield return new WaitForSeconds(dropDuration);
         isAnimating = false;
         //CreateTiles() metodu, CreateBoard() methodunun icerisinde yazan gride gore kuruyor gridi.
         //yani eger createtiles ilk basa konsaydi grid = null olacagi icin null reference exception hatasi gelecekti.
+    }
+
+    void SpawnObstaclesFromLevelData()
+    {
+        foreach (ObstaclePosition obstacleData in gameManager.levelData.obstaclePositions)
+        {
+            int x = obstacleData.x;
+            int y = obstacleData.y;
+
+            if (x < 0 || x >= width || y < 0 || y >= height)
+            {
+                Debug.LogWarning("Obstacle board disinda bir pozisyonda (" + x + "," + y + "), yok sayildi.");
+                continue;
+            }
+
+            if (obstacleData.obstaclePrefab == null)
+            {
+                Debug.LogWarning("ObstaclePositions listesinde (" + x + "," + y + ") icin prefab atanmamis, yok sayildi.");
+                continue;
+            }
+
+            GameObject obstacleObject = Instantiate(obstacleData.obstaclePrefab, new Vector2(x, y), Quaternion.identity);
+            Tile obstacleTile = obstacleObject.GetComponent<Tile>();
+            obstacleTile.x = x;
+            obstacleTile.y = y;
+
+            tiles[x, y] = obstacleTile;
+            grid[x, y] = TileColors.None; // obstacle hucresi normal taslarla eslesmeye girmez.
+        }
     }
     void Update()
     {
@@ -65,6 +99,17 @@ public class Board : MonoBehaviour
                     return;
                 }
                 selectedTile = tiles[x, y];
+
+                if (selectedTile == null)
+                {
+                    return;
+                }
+
+                if (selectedTile.GetComponent<Obstacle>() != null)
+                {
+                    selectedTile = null; // obstacle hicbir sekilde secilip tiklanamaz/surukelenemez.
+                    return;
+                }
             }
 
             if (Input.GetMouseButtonUp(0) && selectedTile != null)
@@ -115,12 +160,15 @@ public class Board : MonoBehaviour
     }
     void CreateBoard()
     {
-        grid = new TileColors[width, height]; //2D bir grid oldugu icin width x height
-
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
             {
+                if (tiles[x, y] != null)
+                {
+                    continue; // bu hucrede zaten bir obstacle var, renk atanmaz.
+                }
+
                 TileColors color;
                 //hucreler icerisinde renkleri kontrol etmemiz gerektigi icin en ic
                 //dongude tanimladik ve bu sekilde yazdirdik.
@@ -187,14 +235,17 @@ public class Board : MonoBehaviour
     }
     IEnumerator CreateTiles()
     {
-        tiles = new Tile[width, height];
-
         //8x8 bos bir grid aciliyor. Tas yaratmiyor sadece veri olarak tutuluyor.
 
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
+                if (tiles[x, y] != null)
+                {
+                    continue; // obstacle hucresi, yerinde zaten duruyor.
+                }
+
                 SpawnTile(x,y);
                 tiles[x,y].transform.position = new Vector2(x, y + height);
                 tiles[x,y].MoveTo(new Vector2(x,y),dropDuration, 0);
@@ -256,6 +307,11 @@ public class Board : MonoBehaviour
         if (targetX < 0 || targetX >= width || targetY < 0 || targetY >= height)
         {
             yield break;
+        }
+
+        if (tiles[targetX, targetY] != null && tiles[targetX, targetY].GetComponent<Obstacle>() != null)
+        {
+            yield break; // obstacle'in yerine normal tas kaydirilamaz.
         }
 
 
@@ -493,12 +549,75 @@ public class Board : MonoBehaviour
 
     void DestroyMatches(HashSet<Tile> matchedTiles)
     {
-        
+        DamageObstacles(matchedTiles); // hem dogrudan isabet hem komsu eslesme/booster buradan hasar verir.
+
         foreach (Tile tile in matchedTiles)
         {
+            if (tile.GetComponent<Obstacle>() != null)
+            {
+                continue; // obstacle direkt yok edilmez, sadece can sistemiyle (DamageObstacles) patlar.
+            }
+
             grid[tile.x, tile.y] = TileColors.None;
             tiles[tile.x, tile.y] = null;
             Destroy(tile.gameObject);
+        }
+    }
+
+    static readonly Vector2Int[] neighborDirections =
+    {
+        new Vector2Int(0, 1),
+        new Vector2Int(0, -1),
+        new Vector2Int(1, 0),
+        new Vector2Int(-1, 0)
+    };
+
+    void DamageObstacles(HashSet<Tile> destroyedTiles)
+    {
+        HashSet<Obstacle> damagedObstacles = new HashSet<Obstacle>();
+
+        foreach (Tile tile in destroyedTiles)
+        {
+            Obstacle directHit = tile.GetComponent<Obstacle>();
+            if (directHit != null)
+            {
+                damagedObstacles.Add(directHit); // eslesme/booster dogrudan bu obstacle'in hucresine denk geldi.
+            }
+
+            foreach (Vector2Int direction in neighborDirections)
+            {
+                int neighborX = tile.x + direction.x;
+                int neighborY = tile.y + direction.y;
+
+                if (neighborX < 0 || neighborX >= width || neighborY < 0 || neighborY >= height)
+                {
+                    continue;
+                }
+
+                Tile neighborTile = tiles[neighborX, neighborY];
+                if (neighborTile == null)
+                {
+                    continue;
+                }
+
+                Obstacle neighborObstacle = neighborTile.GetComponent<Obstacle>();
+                if (neighborObstacle != null)
+                {
+                    damagedObstacles.Add(neighborObstacle); // ayni obstacle bu turda sadece bir kez hasar alsin.
+                }
+            }
+        }
+
+        foreach (Obstacle obstacle in damagedObstacles)
+        {
+            obstacle.TakeDamage();
+
+            if (obstacle.IsDestroyed())
+            {
+                Tile obstacleTile = obstacle.GetComponent<Tile>();
+                tiles[obstacleTile.x, obstacleTile.y] = null; // bosalan yer FillBoard tarafindan meyveyle dolduruluyor.
+                Destroy(obstacle.gameObject);
+            }
         }
     }
 
@@ -509,23 +628,31 @@ public class Board : MonoBehaviour
             int emptyY = 0;
             for (int y = 0; y < height; y++)
             {
-                if (tiles[x, y] != null)
+                if (tiles[x, y] == null)
                 {
-                    Tile tile = tiles[x, y];
-                    if (y != emptyY)
-                    {
-                        grid[x, emptyY] = grid[x, y];
-                        grid[x, y] = TileColors.None;
-
-                        tiles[x, emptyY] = tile;
-                        tiles[x, y] = null;
-
-                        tile.y = emptyY;
-
-                        tile.MoveTo(new Vector2(x, emptyY), dropDuration , 0);
-                    }
-                    emptyY++;
+                    continue;
                 }
+
+                if (tiles[x, y].GetComponent<Obstacle>() != null)
+                {
+                    emptyY = y + 1; // obstacle sabit durur, yercekimi ondan sonraki bosluktan devam eder.
+                    continue;
+                }
+
+                Tile tile = tiles[x, y];
+                if (y != emptyY)
+                {
+                    grid[x, emptyY] = grid[x, y];
+                    grid[x, y] = TileColors.None;
+
+                    tiles[x, emptyY] = tile;
+                    tiles[x, y] = null;
+
+                    tile.y = emptyY;
+
+                    tile.MoveTo(new Vector2(x, emptyY), dropDuration , 0);
+                }
+                emptyY++;
             }
         }
     }
